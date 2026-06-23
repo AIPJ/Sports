@@ -1,0 +1,24 @@
+{
+  "summary": "First-finish frontend smoke test for PlayDistrict UI prototype. Tested 12 screens via Playwright covering landing, login (member+admin), communities, community details, games, full-game waitlist redirect (g2), booking pay confirmation, member dashboard, admin layout, create game validation, booking management filters, and analytics charts. All core flows working. Initial OTP fill technique needed adjustment (use keyboard.type into [data-testid=login-otp-input] container) - script-only issue, app works fine.",
+  "tested_scope": ["frontend", "integration"],
+  "passed": [
+    "Landing loads, theme-toggle-button works, hero-explore-button navigates to /communities",
+    "Communities listing renders community-card-c1, click navigates to /communities/c1",
+    "Games listing renders game-row-g2; full game g2 correctly redirects to /games/g2/waitlist",
+    "Waitlist 'Join' button clickable",
+    "Game g1 booking: booking-pay-button click shows confirmation",
+    "Login member flow: role-member -> phone (+91 prefix) -> OTP (any 6 digits) -> /dashboard",
+    "Login admin flow: role-admin -> phone -> OTP -> /admin",
+    "Member dashboard renders 4 stat cards, upcoming bookings, favorites, profile",
+    "Admin sidebar nav (Dashboard, Create Game, Bookings, Analytics) renders and admin-nav-create-game navigates correctly",
+    "Create Game: cg-publish on empty form triggers validation toast; cg-title fillable",
+    "Booking Management: bm-filter-confirmed, bm-filter-waitlist, bm-filter-cancelled all clickable and update list (counts visible: All 7, Confirmed 5, Waitlist 1, Cancelled 1)",
+    "Analytics page renders 23 SVG elements (area/bar/pie charts) plus 4 KPI cards"
+  ],
+  "failed": [],
+  "action_items": [],
+  "success_rate": {"backend": "N/A (no backend)", "frontend": "100% (12/12 flows passed)"},
+  "retest_needed": false,
+  "full_testing_deferred": true,
+  "notes": "Mock OTP works with any 6 digits. Default theme is dark as expected. App is UI prototype with all data from mockData.js — no backend calls observed. test_credentials.md present but contains generic notes; no credentials required."
+}

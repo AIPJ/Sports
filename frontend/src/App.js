@@ -1,55 +1,58 @@
-import { useEffect } from "react";
-import "@/App.css";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
-import { HOME } from "@/constants/testIds";
+import { ThemeProvider } from "@/components/ThemeProvider";
+import { Toaster } from "@/components/ui/sonner";
+import { Navbar } from "@/components/Navbar";
+import { Footer } from "@/components/Footer";
+import Landing from "@/pages/Landing";
+import Login from "@/pages/Login";
+import Communities from "@/pages/Communities";
+import CommunityDetails from "@/pages/CommunityDetails";
+import Games from "@/pages/Games";
+import BookGame from "@/pages/BookGame";
+import Waitlist from "@/pages/Waitlist";
+import MemberDashboard from "@/pages/MemberDashboard";
+import AdminLayout from "@/pages/AdminLayout";
+import AdminDashboard from "@/pages/AdminDashboard";
+import CreateGame from "@/pages/CreateGame";
+import BookingManagement from "@/pages/BookingManagement";
+import Analytics from "@/pages/Analytics";
+import "@/App.css";
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
-
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
-
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
-
+function PublicShell({ children }) {
   return (
-    <div>
-      <header className="App-header">
-        <a
-          data-testid={HOME.emergentLink}
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
+    <>
+      <Navbar />
+      <main className="min-h-[calc(100vh-4rem)]">{children}</main>
+      <Footer />
+    </>
   );
-};
+}
 
 function App() {
   return (
-    <div className="App">
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
-    </div>
+    <ThemeProvider>
+      <div className="App font-sans">
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<PublicShell><Landing /></PublicShell>} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/communities" element={<PublicShell><Communities /></PublicShell>} />
+            <Route path="/communities/:id" element={<PublicShell><CommunityDetails /></PublicShell>} />
+            <Route path="/games" element={<PublicShell><Games /></PublicShell>} />
+            <Route path="/games/:id/book" element={<PublicShell><BookGame /></PublicShell>} />
+            <Route path="/games/:id/waitlist" element={<PublicShell><Waitlist /></PublicShell>} />
+            <Route path="/dashboard" element={<PublicShell><MemberDashboard /></PublicShell>} />
+            <Route path="/admin" element={<AdminLayout />}>
+              <Route index element={<AdminDashboard />} />
+              <Route path="games/new" element={<CreateGame />} />
+              <Route path="bookings" element={<BookingManagement />} />
+              <Route path="analytics" element={<Analytics />} />
+            </Route>
+          </Routes>
+        </BrowserRouter>
+        <Toaster position="top-right" />
+      </div>
+    </ThemeProvider>
   );
 }
 
