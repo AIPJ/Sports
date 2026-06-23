@@ -1,0 +1,130 @@
+{
+  "theme": "Light and Dark Mode",
+  "archetype": "Swiss & High-Contrast (Archetype 4) mixed with Luxury",
+  "vibe": "Premium, deep navy, crisp accents, Linear/Stripe aesthetic, clean cards",
+  "typography": {
+    "headings": {
+      "family": "Outfit",
+      "weights": ["400", "500", "700"],
+      "tracking": "tracking-tight",
+      "h1": "text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tighter",
+      "h2": "text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight",
+      "h3": "text-xl sm:text-2xl font-medium",
+      "h4": "text-lg sm:text-xl font-medium"
+    },
+    "body": {
+      "family": "Plus Jakarta Sans",
+      "weights": ["400", "500", "600"],
+      "size": "text-base",
+      "mobile_size": "text-sm",
+      "color": "text-slate-900 dark:text-slate-100",
+      "muted": "text-slate-500 dark:text-slate-400"
+    },
+    "labels": "uppercase text-xs tracking-[0.2em] font-bold text-slate-500 dark:text-slate-400"
+  },
+  "colors": {
+    "light": {
+      "background": "bg-[#FAFAFA]",
+      "surface": "bg-white",
+      "border": "border-slate-200",
+      "primary": "bg-blue-600 text-white",
+      "primary_hover": "hover:bg-blue-700",
+      "text": "text-slate-900",
+      "text_muted": "text-slate-500",
+      "accent": "bg-indigo-50 text-indigo-700"
+    },
+    "dark": {
+      "background": "bg-[#0A0F1C]",
+      "surface": "bg-[#111827]",
+      "border": "border-slate-800",
+      "primary": "bg-blue-600 text-white",
+      "primary_hover": "hover:bg-blue-500",
+      "text": "text-slate-50",
+      "text_muted": "text-slate-400",
+      "accent": "bg-blue-900/30 text-blue-400"
+    },
+    "status": {
+      "success": "text-emerald-500 bg-emerald-500/10",
+      "warning": "text-amber-500 bg-amber-500/10",
+      "destructive": "text-red-500 bg-red-500/10"
+    }
+  },
+  "spacing_and_layout": {
+    "philosophy": "Generous Spacing (p-6, p-8) and 'Control Room' Grids. Mobile-first.",
+    "container": "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8",
+    "bento_grid": "grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6",
+    "cards": "rounded-lg border border-border/40 shadow-sm overflow-hidden",
+    "internal_padding": "p-6",
+    "glassmorphism": "backdrop-blur-xl bg-white/70 dark:bg-[#0A0F1C]/70 border-b border-border/40"
+  },
+  "components": {
+    "buttons": "rounded-md font-medium transition-all duration-200 active:scale-95 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-[#0A0F1C]",
+    "inputs": "rounded-md border border-border bg-transparent px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-blue-500",
+    "status_pills": "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold",
+    "navigation": "sticky top-0 z-50 w-full backdrop-blur-xl bg-white/70 dark:bg-[#0A0F1C]/70 border-b border-slate-200 dark:border-slate-800",
+    "test_ids": "All interactive elements MUST include data-testid (e.g., data-testid='login-submit-button')"
+  },
+  "screens": {
+    "landing_page": "Hero section with large typography and background image overlay (bg-black/50), Bento grid for value prop, logo cloud for communities.",
+    "otp_login": "Clean, pure functional layout. Center aligned card. Large inputs, bold CTA.",
+    "community_listing": "Grid of cards with image headers, name, location, and member count pill. Filter bar at top.",
+    "community_details": "Hero banner. 2-column layout on desktop: Content on left, Upcoming Games on right.",
+    "game_listing": "Linear-style rows. Dense information (time, sport, venue). Progress bar for available slots.",
+    "game_booking": "Time slot picker grids (ClassPass style), clear price breakdown, large sticky 'Book Now' bottom CTA on mobile.",
+    "waitlist_screen": "Simple success state. Large icon, queue status indicator.",
+    "member_dashboard": "Control Room grid. Small widgets for stats, list of upcoming bookings.",
+    "admin_dashboard": "Dense data layout. KPI cards (revenue, bookings), Recharts for trends, Shadcn tables for recent bookings.",
+    "create_game_form": "1-column structured form. Date picker, clear toggles for waitlist.",
+    "booking_management": "Full-width Shadcn table with status filters (Active, Canceled). Search bar."
+  },
+  "media": {
+    "hero_images": [
+      {
+        "url": "https://images.pexels.com/photos/13425628/pexels-photo-13425628.jpeg",
+        "description": "Aerial view of multiple blue tennis courts (Use for landing page hero or default community banner)",
+        "category": "hero"
+      },
+      {
+        "url": "https://images.pexels.com/photos/11358086/pexels-photo-11358086.jpeg",
+        "description": "Group playing soccer (Use for community banner or game listing placeholder)",
+        "category": "community"
+      }
+    ],
+    "logos": [
+      {
+        "url": "https://images.pexels.com/photos/26576975/pexels-photo-26576975.jpeg",
+        "description": "Minimalist brand logo (Use for mock community logo or sponsor)",
+        "category": "logo"
+      }
+    ],
+    "avatars": [
+      {
+        "url": "https://images.unsplash.com/photo-1534528741775-53994a69daeb",
+        "description": "Avatar of member/admin",
+        "category": "avatar"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d",
+        "description": "Avatar of member/admin",
+        "category": "avatar"
+      }
+    ],
+    "backgrounds": [
+      {
+        "url": "https://images.pexels.com/photos/4680027/pexels-photo-4680027.jpeg",
+        "description": "Empty green stadium seats (Use for empty states or subtle dashboard background)",
+        "category": "background"
+      }
+    ]
+  },
+  "instructions_to_main_agent": [
+    "Use standard pure HTML+Tailwind for Marketing/Landing layouts. Use Shadcn components for Dashboard and App logic.",
+    "Do NOT use 'Inter' for headings. Apply 'font-outfit' (add via Google Fonts) for headings and 'font-sans' (configured to Plus Jakarta Sans) for body.",
+    "Implement pure dark mode using 'dark:' Tailwind variants. Default to bg-[#0A0F1C] in dark mode.",
+    "Ensure all buttons, inputs, and links have 'data-testid' attributes.",
+    "Avoid fully transparent headers, use 'backdrop-blur-xl bg-white/70 dark:bg-[#0A0F1C]/70' instead.",
+    "Use Recharts for the Analytics dashboard.",
+    "Implement mock OTP login and mock Stripe/payment flows as simple state changes in React.",
+    "Use Lucide-react for all icons."
+  ]
+}
