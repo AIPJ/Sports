@@ -1,21 +1,46 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { GAMES, BOOKINGS, findGame, findCommunity } from "@/lib/mockData";
+import { useAuth } from "@/context/AuthContext";
+import { adminEventsApi } from "@/lib/api/adminEvents";
+import { adminCommunityApi } from "@/lib/api/adminCommunity";
+import { mapAdminEventToRow } from "@/lib/mappers";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Plus, Wallet, CalendarCheck, Users, TrendingUp, ArrowUpRight, Clock } from "lucide-react";
 
 export default function AdminDashboard() {
+  const { user } = useAuth();
+  const [community, setCommunity] = useState(null);
+  const [games, setGames] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    Promise.all([
+      adminCommunityApi.getMyCommunity().catch(() => null),
+      adminEventsApi.list({ pageSize: 50 }).catch(() => []),
+    ])
+      .then(([c, events]) => {
+        setCommunity(c);
+        setGames((events || []).map(mapAdminEventToRow));
+      })
+      .finally(() => setLoading(false));
+  }, []);
+
   const today = new Date().toISOString().slice(0, 10);
-  const todaysGames = GAMES.slice(0, 3); // mock today's
-  const recentBookings = BOOKINGS.slice(0, 5);
+  const todaysGames = games.filter((g) => g.date === today).slice(0, 5);
+  const totalBooked = games.reduce((sum, g) => sum + g.booked, 0);
+  const totalCapacity = games.reduce((sum, g) => sum + g.capacity, 0);
+  const fillRate = totalCapacity > 0 ? Math.round((totalBooked / totalCapacity) * 100) : 0;
 
   return (
     <div className="p-4 sm:p-6 lg:p-10 space-y-8" data-testid="admin-dashboard">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <p className="text-label mb-3">Admin Console · Bandra Ballers</p>
-          <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tighter">Good morning, Rohan 👋</h1>
-          <p className="text-sm text-muted-foreground mt-2">Here's what's happening with your community today.</p>
+          <p className="text-label mb-3">Admin Console{community?.communityName ? ` · ${community.communityName}` : ""}</p>
+          <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tighter">
+            Good morning, {user?.fullName?.split(" ")[0] || "Admin"} 👋
+          </h1>
+          <p className="text-sm text-muted-foreground mt-2">Here&apos;s what&apos;s happening with your community today.</p>
         </div>
         <Link to="/admin/games/new">
           <Button data-testid="admin-create-game-cta" className="bg-foreground text-background hover:bg-foreground/90">
@@ -24,75 +49,72 @@ export default function AdminDashboard() {
         </Link>
       </div>
 
-      {/* KPIs */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <KPI label="Revenue this month" value="₹1,24,800" delta="+22%" icon={Wallet} accent="text-emerald-500" />
-        <KPI label="Bookings this week" value="48" delta="+12%" icon={CalendarCheck} accent="text-teal-500" />
-        <KPI label="Active members" value="248" delta="+8" icon={Users} accent="text-blue-500" />
-        <KPI label="Avg. fill rate" value="91%" delta="+4%" icon={TrendingUp} accent="text-amber-500" />
+        <KPI label="Your games" value={loading ? "—" : String(games.length)} icon={CalendarCheck} accent="text-teal-500" />
+        <KPI label="Total slots booked" value={loading ? "—" : String(totalBooked)} icon={Users} accent="text-blue-500" />
+        <KPI label="Avg. fill rate" value={loading ? "—" : `${fillRate}%`} icon={TrendingUp} accent="text-amber-500" />
+        <KPI label="Revenue" value="—" icon={Wallet} accent="text-emerald-500" hint="Analytics coming soon" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Today's games */}
         <section className="lg:col-span-2">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="font-display text-xl font-semibold">Today's games</h2>
-            <Link to="/admin/bookings" data-testid="admin-view-bookings-link" className="text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1">View all <ArrowUpRight className="h-3 w-3" /></Link>
+            <h2 className="font-display text-xl font-semibold">Today&apos;s games</h2>
+            <Link to="/admin/bookings" data-testid="admin-view-bookings-link" className="text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1">
+              View bookings <ArrowUpRight className="h-3 w-3" />
+            </Link>
           </div>
           <div className="rounded-lg border border-border bg-card divide-y divide-border">
-            {todaysGames.map((g) => {
-              const fill = Math.round((g.booked / g.capacity) * 100);
-              const c = findCommunity(g.communityId);
-              return (
-                <div key={g.id} className="p-5 flex items-center gap-4">
-                  <div className="h-12 w-12 rounded-md bg-secondary flex items-center justify-center text-xl shrink-0">
-                    {g.sport === "basketball" ? "🏀" : g.sport === "football" ? "🏈" : "🎾"}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-medium truncate">{g.title}</p>
-                    <p className="text-xs text-muted-foreground inline-flex items-center gap-1"><Clock className="h-3 w-3" />{g.time} · {g.venue}</p>
-                  </div>
-                  <div className="text-right shrink-0">
-                    <p className="font-display font-semibold">{g.booked}/{g.capacity}</p>
-                    <p className="text-xs text-muted-foreground">{fill}% full</p>
-                  </div>
-                  <Badge variant={fill === 100 ? "default" : "outline"} className="ml-2 hidden sm:inline-flex">
-                    {fill === 100 ? "Full" : "Open"}
-                  </Badge>
-                </div>
-              );
-            })}
+            {loading ? (
+              <p className="p-5 text-sm text-muted-foreground">Loading games...</p>
+            ) : todaysGames.length === 0 ? (
+              <p className="p-5 text-sm text-muted-foreground">No games scheduled for today. Create one to get started.</p>
+            ) : (
+              todaysGames.map((g) => {
+                const fill = g.capacity > 0 ? Math.round((g.booked / g.capacity) * 100) : 0;
+                return (
+                  <Link key={g.id} to={`/admin/games/${g.id}/manage`} className="p-5 flex items-center gap-4 hover:bg-secondary/30 transition-colors">
+                    <div className="flex-1 min-w-0">
+                      <p className="font-medium truncate">{g.title}</p>
+                      <p className="text-xs text-muted-foreground inline-flex items-center gap-1">
+                        <Clock className="h-3 w-3" />{g.time} · {g.venue}
+                      </p>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <p className="font-display font-semibold">{g.booked}/{g.capacity}</p>
+                      <p className="text-xs text-muted-foreground">{fill}% full</p>
+                    </div>
+                    <Badge variant={fill === 100 ? "default" : "outline"} className="ml-2 hidden sm:inline-flex">
+                      {fill === 100 ? "Full" : "Open"}
+                    </Badge>
+                  </Link>
+                );
+              })
+            )}
           </div>
         </section>
 
-        {/* Recent bookings */}
         <aside>
-          <h2 className="font-display text-xl font-semibold mb-4">Recent activity</h2>
+          <h2 className="font-display text-xl font-semibold mb-4">Upcoming games</h2>
           <ul className="rounded-lg border border-border bg-card divide-y divide-border">
-            {recentBookings.map((b) => {
-              const g = findGame(b.gameId);
-              return (
-                <li key={b.id} className="p-4 flex items-center gap-3 text-sm">
-                  <div className="h-8 w-8 rounded-full bg-secondary flex items-center justify-center text-xs font-semibold">
-                    {b.member[0]}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-medium truncate">{b.member}</p>
-                    <p className="text-xs text-muted-foreground truncate">{g?.title || "—"}</p>
-                  </div>
-                  <Badge variant="outline" className={
-                    b.status === "confirmed" ? "border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
-                      : b.status === "waitlist" ? "border-amber-500/30 text-amber-600 dark:text-amber-400"
-                      : "border-red-500/30 text-red-500"
-                  }>{b.status}</Badge>
+            {loading ? (
+              <li className="p-4 text-sm text-muted-foreground">Loading...</li>
+            ) : games.length === 0 ? (
+              <li className="p-4 text-sm text-muted-foreground">No games yet. Create your first game to get started.</li>
+            ) : (
+              games.slice(0, 5).map((g) => (
+                <li key={g.id}>
+                  <Link to={`/admin/games/${g.id}/manage`} className="block p-4 text-sm hover:bg-secondary/30 transition-colors">
+                    <p className="font-medium truncate">{g.title}</p>
+                    <p className="text-xs text-muted-foreground">{g.date} · {g.time}</p>
+                  </Link>
                 </li>
-              );
-            })}
+              ))
+            )}
           </ul>
         </aside>
       </div>
 
-      {/* Quick actions */}
       <section>
         <h2 className="font-display text-xl font-semibold mb-4">Quick actions</h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -105,7 +127,7 @@ export default function AdminDashboard() {
   );
 }
 
-function KPI({ label, value, delta, icon: Icon, accent }) {
+function KPI({ label, value, icon: Icon, accent, hint }) {
   return (
     <div className="rounded-lg border border-border bg-card p-5">
       <div className="flex items-center justify-between mb-3">
@@ -113,7 +135,7 @@ function KPI({ label, value, delta, icon: Icon, accent }) {
         <Icon className={`h-4 w-4 ${accent}`} />
       </div>
       <p className="font-display text-3xl font-semibold tracking-tight">{value}</p>
-      <p className="text-xs text-emerald-500 mt-1">{delta} from last period</p>
+      {hint && <p className="text-xs text-muted-foreground mt-1">{hint}</p>}
     </div>
   );
 }

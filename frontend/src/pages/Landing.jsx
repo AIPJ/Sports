@@ -1,8 +1,18 @@
 import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/button";
-import { COMMUNITIES, SPORTS, TESTIMONIALS } from "@/lib/mockData";
+import { SPORTS } from "@/lib/constants/sports";
+import { communitiesApi } from "@/lib/api/communities";
+import { mapCommunityToCard } from "@/lib/mappers";
 import { CommunityCard } from "@/components/CommunityCard";
 import { ArrowRight, Calendar, CreditCard, Users, Zap, Shield, BarChart3, Sparkles } from "lucide-react";
+
+const TESTIMONIALS = [
+  { name: "Rohan Mehta", role: "Community Admin · Bandra Ballers", quote: "Cut my admin time by 80%. Bookings, payments, waitlists — all in one place.", avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&q=80" },
+  { name: "Priya Nair", role: "Player · Mumbai", quote: "Found my weekend football crew in two taps. Payments are seamless.", avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=120&q=80" },
+  { name: "Arjun Patel", role: "Player · Bengaluru", quote: "Waitlists actually work. Got notified and booked within minutes.", avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=120&q=80" },
+];
 
 const features = [
   { icon: Calendar, title: "Smart scheduling", desc: "Recurring games, auto-publish, time-zone smart." },
@@ -14,6 +24,15 @@ const features = [
 ];
 
 export default function Landing() {
+  const { isAuthenticated, isMember, isCommunityAdmin, isSuperAdmin } = useAuth();
+  const [communities, setCommunities] = useState([]);
+
+  useEffect(() => {
+    communitiesApi.list({ pageSize: 6 }).then((res) => {
+      setCommunities((res.items || []).map(mapCommunityToCard));
+    }).catch(() => setCommunities([]));
+  }, []);
+
   return (
     <div data-testid="landing-page">
       {/* HERO */}
@@ -33,16 +52,47 @@ export default function Landing() {
               The operating system for sports communities. Discover games, book slots, manage waitlists — all in one beautifully simple app.
             </p>
             <div className="flex flex-wrap gap-3 pt-2">
-              <Link to="/communities">
-                <Button data-testid="hero-explore-button" size="lg" className="bg-foreground text-background hover:bg-foreground/90 h-12 px-6">
-                  Explore communities <ArrowRight className="h-4 w-4" />
-                </Button>
-              </Link>
-              <Link to="/admin">
-                <Button data-testid="hero-admin-button" size="lg" variant="outline" className="h-12 px-6">
-                  I'm a community admin
-                </Button>
-              </Link>
+              {isAuthenticated ? (
+                isMember ? (
+                  <>
+                    <Link to="/dashboard">
+                      <Button data-testid="hero-dashboard-button" size="lg" className="bg-foreground text-background hover:bg-foreground/90 h-12 px-6">
+                        My activity <ArrowRight className="h-4 w-4" />
+                      </Button>
+                    </Link>
+                    <Link to="/profile">
+                      <Button data-testid="hero-profile-button" size="lg" variant="outline" className="h-12 px-6">
+                        My profile
+                      </Button>
+                    </Link>
+                  </>
+                ) : isCommunityAdmin ? (
+                  <Link to="/admin">
+                    <Button data-testid="hero-admin-panel-button" size="lg" className="bg-foreground text-background hover:bg-foreground/90 h-12 px-6">
+                      Go to admin panel <ArrowRight className="h-4 w-4" />
+                    </Button>
+                  </Link>
+                ) : isSuperAdmin ? (
+                  <Link to="/platform">
+                    <Button data-testid="hero-platform-button" size="lg" className="bg-foreground text-background hover:bg-foreground/90 h-12 px-6">
+                      Go to platform <ArrowRight className="h-4 w-4" />
+                    </Button>
+                  </Link>
+                ) : null
+              ) : (
+                <>
+                  <Link to="/communities">
+                    <Button data-testid="hero-explore-button" size="lg" className="bg-foreground text-background hover:bg-foreground/90 h-12 px-6">
+                      Explore communities <ArrowRight className="h-4 w-4" />
+                    </Button>
+                  </Link>
+                  <Link to="/admin">
+                    <Button data-testid="hero-admin-button" size="lg" variant="outline" className="h-12 px-6">
+                      I&apos;m a community admin
+                    </Button>
+                  </Link>
+                </>
+              )}
             </div>
             <div className="flex items-center gap-6 pt-4 text-sm text-muted-foreground">
               <div><span className="font-display text-2xl font-bold text-foreground">12k+</span> Active members</div>
@@ -102,7 +152,11 @@ export default function Landing() {
           </Link>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
-          {COMMUNITIES.slice(0, 6).map((c) => <CommunityCard key={c.id} c={c} />)}
+          {communities.length === 0 ? (
+            <p className="text-sm text-muted-foreground col-span-full">Communities coming soon — check back shortly.</p>
+          ) : (
+            communities.map((c) => <CommunityCard key={c.id} c={c} />)
+          )}
         </div>
       </section>
 
@@ -132,8 +186,23 @@ export default function Landing() {
             <h2 className="font-display text-3xl sm:text-5xl font-semibold tracking-tighter">Game on.</h2>
             <p className="text-muted-foreground">Join 12,000+ players already booking with PlayDistrict.</p>
             <div className="flex flex-wrap gap-3 justify-center">
-              <Link to="/login"><Button data-testid="cta-signup-button" size="lg" className="bg-foreground text-background hover:bg-foreground/90">Sign up free</Button></Link>
-              <Link to="/games"><Button data-testid="cta-browse-games-button" size="lg" variant="outline">Browse games</Button></Link>
+              {isAuthenticated ? (
+                isMember ? (
+                  <>
+                    <Link to="/dashboard"><Button data-testid="cta-dashboard-button" size="lg" className="bg-foreground text-background hover:bg-foreground/90">Go to my activity</Button></Link>
+                    <Link to="/games"><Button data-testid="cta-browse-games-button" size="lg" variant="outline">Browse games</Button></Link>
+                  </>
+                ) : isCommunityAdmin ? (
+                  <Link to="/admin"><Button data-testid="cta-admin-panel-button" size="lg" className="bg-foreground text-background hover:bg-foreground/90">Go to admin panel</Button></Link>
+                ) : isSuperAdmin ? (
+                  <Link to="/platform"><Button data-testid="cta-platform-button" size="lg" className="bg-foreground text-background hover:bg-foreground/90">Go to platform</Button></Link>
+                ) : null
+              ) : (
+                <>
+                  <Link to="/login"><Button data-testid="cta-signup-button" size="lg" className="bg-foreground text-background hover:bg-foreground/90">Sign up free</Button></Link>
+                  <Link to="/games"><Button data-testid="cta-browse-games-button" size="lg" variant="outline">Browse games</Button></Link>
+                </>
+              )}
             </div>
           </div>
         </div>

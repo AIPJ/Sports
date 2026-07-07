@@ -3,6 +3,11 @@
 # IDE and editors
 .idea/
 .vscode/
+.vs/
+
+# .NET build output
+**/bin/
+**/obj/
 
 # Dependencies
 node_modules/
@@ -41,6 +46,7 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 dump.rdb
+api-*.log
 
 # System files
 .DS_Store
@@ -76,7 +82,8 @@ agenthub/agents/youtube/db
 # Build caches
 .cache/
 
-memory/test_credentials.md
+src/SportsCommunity.API/appsettings.Development.json
+src/SportsCommunity.API/sportscommunity.db
 
 # Mobile development
 android-sdk/frontend/node_modules/.cache/default-development/2.pack

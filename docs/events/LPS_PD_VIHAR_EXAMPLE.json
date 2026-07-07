@@ -1,0 +1,104 @@
+{
+  "communityId": "00000000-0000-0000-0000-000000000001",
+  "title": "LPS PD VIHAR Badminton Session",
+  "description": "Evening badminton slots by skill level",
+  "sportType": "Badminton",
+  "venueName": "LPS PD VIHAR",
+  "venueAddress": "LPS PD VIHAR Sports Complex",
+  "city": "Delhi",
+  "latitude": null,
+  "longitude": null,
+  "eventDate": "2026-06-24",
+  "visibility": "Public",
+  "cancellationPolicy": "Full refund if cancelled 24h before event",
+  "bannerImageUrl": null,
+  "timeSlots": [
+    {
+      "startTime": "21:00:00",
+      "endTime": "22:00:00",
+      "courtName": null,
+      "notes": null,
+      "displayOrder": 0,
+      "batches": [
+        {
+          "batchName": "Beginner",
+          "skillLevel": "Beginner",
+          "maxSlots": 6,
+          "pricePerPlayer": 150,
+          "genderRestriction": null,
+          "ageMin": null,
+          "ageMax": null,
+          "waitlistEnabled": true,
+          "waitlistLimit": 10,
+          "bookingOpenAt": null,
+          "bookingCloseAt": null,
+          "notes": null,
+          "displayOrder": 0
+        },
+        {
+          "batchName": "Beginner Batch 2",
+          "skillLevel": "Beginner",
+          "maxSlots": 6,
+          "pricePerPlayer": 150,
+          "waitlistEnabled": true,
+          "waitlistLimit": 10,
+          "displayOrder": 1
+        },
+        {
+          "batchName": "Intermediate",
+          "skillLevel": "Intermediate",
+          "maxSlots": 6,
+          "pricePerPlayer": 150,
+          "waitlistEnabled": true,
+          "waitlistLimit": 10,
+          "displayOrder": 2
+        },
+        {
+          "batchName": "Inter Plus",
+          "skillLevel": "Intermediate Plus",
+          "maxSlots": 6,
+          "pricePerPlayer": 150,
+          "waitlistEnabled": true,
+          "waitlistLimit": 10,
+          "displayOrder": 3
+        }
+      ]
+    },
+    {
+      "startTime": "22:00:00",
+      "endTime": "23:00:00",
+      "courtName": null,
+      "notes": null,
+      "displayOrder": 1,
+      "batches": [
+        {
+          "batchName": "Beginner",
+          "skillLevel": "Beginner",
+          "maxSlots": 6,
+          "pricePerPlayer": 150,
+          "waitlistEnabled": true,
+          "waitlistLimit": 10,
+          "displayOrder": 0
+        },
+        {
+          "batchName": "Intermediate",
+          "skillLevel": "Intermediate",
+          "maxSlots": 6,
+          "pricePerPlayer": 150,
+          "waitlistEnabled": true,
+          "waitlistLimit": 10,
+          "displayOrder": 1
+        },
+        {
+          "batchName": "Intermediate Plus",
+          "skillLevel": "Intermediate Plus",
+          "maxSlots": 6,
+          "pricePerPlayer": 150,
+          "waitlistEnabled": true,
+          "waitlistLimit": 10,
+          "displayOrder": 2
+        }
+      ]
+    }
+  ]
+}

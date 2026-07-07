@@ -1,4 +1,4 @@
-import { findSport } from "../lib/mockData";
+import { findSport } from "@/lib/constants/sports";
 
 export const SportIcon = ({ id, className = "" }) => {
   const s = findSport(id);

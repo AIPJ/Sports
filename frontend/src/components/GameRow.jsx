@@ -1,15 +1,20 @@
 import { Link } from "react-router-dom";
 import { Calendar, Clock, MapPin, Users } from "lucide-react";
 import { SportChip } from "./SportIcon";
-import { findCommunity } from "../lib/mockData";
 import { Progress } from "./ui/progress";
 import { Badge } from "./ui/badge";
 
 export const GameRow = ({ g }) => {
-  const community = findCommunity(g.communityId);
-  const fillPct = Math.round((g.booked / g.capacity) * 100);
-  const isFull = g.booked >= g.capacity;
-  const link = isFull ? `/games/${g.id}/waitlist` : `/games/${g.id}/book`;
+  const fillPct = g.capacity > 0 ? Math.round((g.booked / g.capacity) * 100) : 0;
+  const isFull = g.booked >= g.capacity || g.status === "Full";
+  const link = g.eventBatchId
+    ? isFull
+      ? `/batches/${g.eventBatchId}/waitlist`
+      : `/batches/${g.eventBatchId}/book`
+    : isFull
+      ? `/games/${g.id}/waitlist`
+      : `/games/${g.id}/book`;
+
   return (
     <Link
       to={link}
@@ -20,20 +25,34 @@ export const GameRow = ({ g }) => {
         <div className="flex-1 space-y-2">
           <div className="flex items-center gap-2 flex-wrap">
             <SportChip id={g.sport} />
-            <Badge variant="outline" className="text-xs">{g.skill}</Badge>
+            {g.skill && <Badge variant="outline" className="text-xs">{g.skill}</Badge>}
             {isFull && <Badge className="bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30 hover:bg-amber-500/15">Waitlist</Badge>}
           </div>
           <h3 className="font-display font-semibold text-lg leading-tight">{g.title}</h3>
-          <p className="text-xs text-muted-foreground">{community?.name}</p>
+          {g.communityName && <p className="text-xs text-muted-foreground">{g.communityName}</p>}
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground pt-1">
-            <span className="inline-flex items-center gap-1"><Calendar className="h-3.5 w-3.5" />{new Date(g.date).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}</span>
-            <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{g.time} · {g.duration}min</span>
-            <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{g.venue}</span>
+            <span className="inline-flex items-center gap-1">
+              <Calendar className="h-3.5 w-3.5" />
+              {new Date(g.date).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}
+            </span>
+            {g.time && (
+              <span className="inline-flex items-center gap-1">
+                <Clock className="h-3.5 w-3.5" />
+                {g.time}{g.duration ? ` · ${g.duration}min` : ""}
+              </span>
+            )}
+            <span className="inline-flex items-center gap-1">
+              <MapPin className="h-3.5 w-3.5" />
+              {g.venue}
+              {g.distanceKm != null && <span className="text-teal-600 dark:text-teal-400">· {g.distanceKm} km</span>}
+            </span>
           </div>
         </div>
         <div className="md:w-64 space-y-2">
           <div className="flex items-center justify-between text-xs">
-            <span className="inline-flex items-center gap-1 text-muted-foreground"><Users className="h-3 w-3" />{g.booked}/{g.capacity}</span>
+            <span className="inline-flex items-center gap-1 text-muted-foreground">
+              <Users className="h-3 w-3" />{g.booked}/{g.capacity}
+            </span>
             <span className="font-mono text-muted-foreground">{fillPct}%</span>
           </div>
           <Progress value={fillPct} className="h-1.5" />

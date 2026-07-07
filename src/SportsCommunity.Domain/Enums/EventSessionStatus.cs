@@ -1,0 +1,9 @@
+namespace SportsCommunity.Domain.Enums;
+
+public enum EventSessionStatus
+{
+    Draft = 0,
+    Published = 1,
+    Cancelled = 2,
+    Completed = 3
+}

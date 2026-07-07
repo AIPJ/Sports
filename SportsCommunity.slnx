@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SportsCommunity.API/SportsCommunity.API.csproj" />
+    <Project Path="src/SportsCommunity.Application/SportsCommunity.Application.csproj" />
+    <Project Path="src/SportsCommunity.Domain/SportsCommunity.Domain.csproj" />
+    <Project Path="src/SportsCommunity.Infrastructure/SportsCommunity.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SportsCommunity.IntegrationTests/SportsCommunity.IntegrationTests.csproj" />
+    <Project Path="tests/SportsCommunity.UnitTests/SportsCommunity.UnitTests.csproj" />
+  </Folder>
+</Solution>
